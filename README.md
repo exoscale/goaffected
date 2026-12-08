@@ -1,5 +1,7 @@
 # goaffected
 
+[![CI](https://github.com/exoscale/goaffected/actions/workflows/ci.yml/badge.svg)](https://github.com/exoscale/goaffected/actions/workflows/ci.yml)
+
 `goaffected` lists the Go packages whose tests should run after a change, so CI can test only what a branch touched instead of `./...`.
 
 ```bash
