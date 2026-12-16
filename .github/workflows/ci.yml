@@ -12,10 +12,10 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       # Latest Go: go.mod's "go 1.24" is still enforced by the compiler
       # (language features) and go vet (newer standard library APIs).
-      - uses: actions/setup-go@v7
+      - uses: actions/setup-go@v7.1.0
         with:
           go-version: stable
       - run: go vet ./...
