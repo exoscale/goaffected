@@ -7,6 +7,7 @@
 package affected
 
 import (
+	"maps"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -150,13 +151,12 @@ func ReverseGraph(pkgs []golist.Package) Graph {
 }
 
 // Walk returns the changed packages plus the packages affected by them,
-// sorted. Code imports are always followed transitively. Test imports depend
-// on mode:
-//   - transitive (or empty): followed like code imports;
-//   - direct: only the test importers of the changed packages themselves are
-//     added, and the walk doesn't continue from them.
+// sorted. Code imports are always followed transitively. Test imports are
+// followed one hop, to the importer's own tests: nothing imports a package's
+// tests, so its importers aren't affected. mode says from where:
+//   - transitive (or empty): from every package reached through code imports;
+//   - direct: only from the changed packages themselves.
 func Walk(g Graph, changed []string, mode config.TestImports) []string {
-	direct := mode == config.TestImportsDirect
 	seen := map[string]bool{}
 	queue := slices.Clone(changed)
 	for len(queue) > 0 {
@@ -167,17 +167,18 @@ func Walk(g Graph, changed []string, mode config.TestImports) []string {
 		}
 		seen[p] = true
 		queue = append(queue, g.code[p]...)
-		if !direct {
-			queue = append(queue, g.test[p]...)
+	}
+
+	from := changed
+	if mode != config.TestImportsDirect {
+		from = slices.Collect(maps.Keys(seen))
+	}
+	for _, p := range from {
+		for _, importer := range g.test[p] {
+			seen[importer] = true
 		}
 	}
-	if direct {
-		for _, p := range changed {
-			for _, importer := range g.test[p] {
-				seen[importer] = true
-			}
-		}
-	}
+
 	out := make([]string, 0, len(seen))
 	for p := range seen {
 		out = append(out, p)

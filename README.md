@@ -227,7 +227,7 @@ A package behind a build tag (`//go:build e2e`) is already left out unless you p
 
 ### `test_imports`
 
-A package's tests can import packages that its code doesn't, such as a test helper. These are **test imports**. With the default, `transitive`, they are followed like code imports: a package is re-tested whenever anything in its test binary changed, which is what `go test`'s cache would re-run.
+A package's tests can import packages that its code doesn't, such as a test helper. These are **test imports**. With the default, `transitive`, a package is re-tested whenever anything in its test binary changed, which is what `go test`'s cache would re-run.
 
 That can re-test far more than expected when a test helper imports a lot. For example, take an HTTP service. `pkg/server` registers every handler, and `pkg/testserver` starts the real server for tests. Each handler's tests import `testserver`, so a change in one handler reaches every other handler through it:
 
