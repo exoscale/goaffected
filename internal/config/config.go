@@ -34,9 +34,9 @@ type Config struct {
 type TestImports string
 
 const (
-	// TestImportsTransitive follows test imports like code imports: a
-	// package is re-tested whenever anything compiled into its test binary
-	// changed, which is what go test's cache would re-run. The default.
+	// TestImportsTransitive re-tests a package whenever anything compiled
+	// into its test binary changed, which is what go test's cache would
+	// re-run. The default.
 	TestImportsTransitive TestImports = "transitive"
 
 	// TestImportsDirect follows a test import only from a package whose own

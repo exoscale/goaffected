@@ -345,8 +345,8 @@ func TestWalkTestImports(t *testing.T) {
 		{
 			name:    "testserver changed: its test importers are re-tested in both modes",
 			changed: []string{svcTestserver},
-			// transitive keeps walking: the handlers are imported by server.
-			transitive: []string{svcRoot, svcOrders, svcUsers, svcServer, svcTestserver},
+			// Only the handlers' tests import testserver, so server, which imports the handlers, isn't affected.
+			transitive: []string{svcOrders, svcUsers, svcTestserver},
 			direct:     []string{svcOrders, svcUsers, svcTestserver},
 		},
 		{
